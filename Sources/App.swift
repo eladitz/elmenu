@@ -2,7 +2,6 @@
 // A menu bar app; it needs the Accessibility permission to read and use other apps' menus.
 
 import AppKit
-import ServiceManagement
 
 /// Built for the Mac App Store (`./build.sh appstore`): sandboxed, and the Store does the updating.
 enum Distribution {
@@ -38,8 +37,8 @@ final class Settings {
         set { d.set(newValue, forKey: "ignored") }
     }
     var launchAtLogin: Bool {
-        get { SMAppService.mainApp.status == .enabled }
-        set { try? newValue ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
+        get { LoginItem.isOn }
+        set { LoginItem.set(newValue) }
     }
 }
 
@@ -49,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var waiting: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        LoginItem.runCommand()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "menubar.rectangle", accessibilityDescription: "Elmenu")
         let menu = NSMenu()
@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func begin() {
         if Settings.shared.enabled { Strip.shared.start() }
+        LoginItem.offerOnce()
     }
 
     // MARK: Permission
